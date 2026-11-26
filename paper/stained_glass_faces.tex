@@ -1,0 +1,458 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,longtable,array,tikz}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\hypersetup{pdfauthor={idyllic47},pdftitle={Maximum Number of Sides of Faces in Two-Row Stained Glass Windows}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newcommand{\BC}{\mathrm{BC}}
+\newcommand{\id}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\title{Maximum Number of Sides of Faces in\\ Two-Row Stained Glass Windows}
+\author{idyllic47}
+\date{November 27, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Join every pair of boundary lattice points of $[0,n]\times[0,2]$ by a segment. We prove that every face of the resulting subdivision $\BC(2,n)$ has at most eight sides, and at most six once $n\ge19$. An octagon at width nine attains the first bound. Heptagons at width eighteen make the threshold nineteen optimal, and hexagons already occur at nineteen. This proves Conjecture 6.2 of Blomberg, Shannon and Sloane (2021). We also answer their Open Problem 3.2 by a direct geometric proof of the four-side bound in one row. The proof uses the midpoint relation between chords, followed by a projective change of coordinates in which two adjacent fan rays become the sides of a unit strip. Rounding in its endpoint columns reduces unbounded widths to five residue families. The integer formulation, including the finite certificates for widths 19 through 361, is formally verified in Lean 4.36.0 using only \texttt{Std} and zero external axioms.
+\end{abstract}
+\noindent\textit{2020 Mathematics Subject Classification.} Primary 52C30, 05B99. Secondary 52A10, 68V20.\\
+\textit{Keywords.} Lattice chords, line arrangements, convex subdivisions, threshold functions, formal verification.
+
+\section{Introduction and main results}
+For positive integers $m,n$, mark the lattice points on the boundary of $[0,n]\times[0,m]$. Draw the closed segment between every two marked points. The union subdivides the rectangle into a planar graph $\BC(m,n)$, with vertices at the marked points and intersections. We count the maximal straight sides of the closure of each open two-dimensional face. The related graph $\mathrm{AC}(m,n)$ joins all lattice points of the rectangle, including interior points. In $\mathrm{LC}(m,n)$ each of those segments extends along its line to the boundary in both directions. Chords incident to interior points can change the subdivision even at height two.
+
+Blomberg, Shannon and Sloane~\cite{BSS} give a four-side bound for one row in their Theorem 3.1. Its connection to classification of lattice points by half-planes comes from Theorem 13 of Alekseyev, Basova and Zolotykh~\cite{ABZ}, on the points needed to determine a two-dimensional threshold function. Open Problem 3.2 asks for a geometric proof. At height two, the two side midpoints introduce pencils of chords absent in one row. Conjecture 6.2 of~\cite{BSS} proposes two bounds, checked there through $n=106$. Sloane~\cite{Sloane} discusses the enumeration of stained glass windows in the context of integer sequences.
+
+\begin{theorem}\label{th:one}
+Every face of $\BC(1,n)$ is a triangle or a quadrilateral.
+\end{theorem}
+\begin{theorem}\label{th:two}
+Every face of $\BC(2,n)$ has at most eight sides. For $n\ge19$ every face has at most six. The face containing $(9/2,2/5)$ at width nine has eight sides. The face containing $(87/10,2/5)$ at width eighteen has seven.
+\end{theorem}
+The two witnesses answer different sharpness questions. The first determines the maximum over all widths. The second determines the earliest possible starting width of the uniform six-side bound. At width nineteen there are $35$ hexagons below the midline, so six is also the best uniform bound on this range.
+
+The proof has two reductions. First, four grid or horizontal supports exhaust the one-row budget. A face with seven sides must therefore span two rays of one pencil and touch a ray of the other. Second, the signs of the grid lines at the intersection of these rays constrain their order at the opposite ray. Only a few endpoint configurations permit that opposite ray to carry a side of positive length.
+
+\section{Chords and sign vectors}
+The chord joining $(0,1)$ to $(n,1)$ divides the arrangement. Reflection in $y=1$ identifies the upper and lower halves, so we use inward height $y$ measured from the bottom. A nonhorizontal chord meeting $0<y<1$ starts on $y=0$ and ends either on $y=2$ or at a side midpoint. Write $(a,b)$ for its line with abscissae $a,b$ at heights zero and two. The physical segment coincides with this line throughout the open half-strip inside the rectangle. The complete disjoint list is
+\begin{align*}
+ C(a,b)&=(a,b) &&(0\le a,b\le n),\\
+ L(a)&=(a,-a) &&(1\le a\le n),\\
+ R(a)&=(a,2n-a) &&(0\le a<n).
+\end{align*}
+Indeed the abscissa at height one is $(a+b)/2$. At a side midpoint this gives precisely the last two formulas. The cases omitted at their endpoints are the vertical sides, already among the grid chords $C$. Conversely, each displayed line has the required two marked endpoints. This proves the classification for either inward height.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.68cm,y=1.15cm,font=\small]
+\foreach \a in {0,...,4}{
+ \foreach \b in {0,...,4}{\draw[black!20,thin] (\a,0)--(\b,2);}
+ \foreach \b in {0,4}{\draw[black!23,thin] (\a,0)--(\b,1)--(\a,2);}}
+\draw (0,0) rectangle (4,2);
+\draw[dotted,thick] (0,1)--(4,1) node[right] {$y=1$};
+\draw[thick,teal] (1,0)--(0,1);\draw[dashed,teal] (0,1)--(-1,2);
+\draw[thick,blue] (3,0)--(4,1);\draw[dashed,blue] (4,1)--(5,2);
+\draw[thick] (1,0)--(3,2);
+\node at (2,-.36){$\BC(2,4)$};
+\begin{scope}[xshift=6.4cm]
+\draw[->] (0,0)--(4.8,0) node[right] {$X$};
+\draw[->] (0,0)--(0,2) node[above] {$U$};
+\foreach \a in {1,...,4}{\draw[teal] (\a,0)--(\a,1.8);}
+\draw[blue,thick] (3,0)--(4.6,.2);
+\draw[thick] (1,0)--(4.6,.9);
+\node at (2,-.36){lower-half chart};
+\end{scope}
+\end{tikzpicture}
+\caption{Left: the two-row subdivision. Dashed extensions give the second intercepts of $L(1)$ and $R(3)$. Right: the left pencil becomes vertical. The two oblique lines shown are $C(1,3)$ and $R(3)$.}
+\end{figure}
+
+\paragraph{The integer model.}
+Represent a rational point by $p=(s,t,k)$ with
+\[
+ (x,y)=\left(\frac{k}{s+t},\frac{2t}{s+t}\right),\qquad
+ v_p(a,b)=sa+tb.
+\]
+Positive $s,t$ describe the full open strip, and $0<t<s$ its lower half. Every rational point in the strip has such a representative by clearing denominators in $(1-y/2,y/2,x)$. The sign of $k-v_p(e)$ gives its side of the line $e$. A regular point avoids every line. Fix its signs, and intersect the corresponding open half-planes with the open rectangle. This intersection is convex, hence connected. Along any connected subset of the complement every sign is constant. Thus nonempty sign regions are exactly open faces. Each contains a rational point by openness. The integer model indexes faces by representatives, with the same face obtained from every representative having its signs.
+
+\begin{lemma}\label{lem:edge}
+A nonhorizontal line contributes a side precisely when there is a point on it in the open strip at which all other inequalities of the face are strict. On a horizontal boundary the corresponding test requires strict signs for all nonhorizontal lines.
+\end{lemma}
+\begin{proof}
+Replace strict signs by weak signs and include the closed strip boundaries. For any weakly feasible point, its open segment to the original representative consists of strictly feasible points. Thus weak feasibility describes exactly the closure. Its intersection with a line is convex. A positive-length intersection contains two different rational points in its relative interior, since the line is rational. Their homogeneous sum is a positive weighted average. If an additional weak inequality is tight there, it is tight at both points. Two different points determine a unique line. This gives a strict witness.
+
+Conversely take an integer witness $q$ and bound $|a-b|\le B$ over all lines. Multiply $q$ by $2B+3$ and perturb in the two directions $\pm(1,-1,a-b)$ along the target $(a,b)$. Every other residual changes by at most $2B$, whereas the scaled strict slack is at least $2B+3$. The height constraints persist and the points have different heights. On a horizontal side use instead two distinct abscissae on its line, or scale the witness and perturb the numerator of its abscissa by $\pm1$. This also proves the horizontal equivalence. Axis reflection $x\mapsto n-x$ interchanges right and left witnesses.
+\end{proof}
+In Lean, a \id{Cell} consists of a regular representative with the strip and lateral inequalities. \id{SegmentSide} uses the two-point test, counting each oriented line label once. A list of length at most $h$ covering all such labels expresses the predicate \id{Bounded} $h$. The correspondence with real connected components above uses elementary convexity and rational density. The formal statements quantify over the homogeneous integer model.
+
+\section{The midpoint argument}
+Stretch the one-row rectangle vertically to height two. Its nonhorizontal lines are exactly the grid chords. Call a line a left support if it bounds the face on the left, with the strict witness of Lemma~\ref{lem:edge}. Two distinct left supports are incomparable in componentwise order: a dominating line would lie strictly farther right at every interior height and exclude a witness on the dominated line.
+
+\begin{lemma}\label{lem:triple}
+At most two grid chords support the same face on the left.
+\end{lemma}
+\begin{proof}
+Three such chords in decreasing order of first intercept have labels $A=(a,b), B=(c,d), C=(e,f)$ with $a>c>e$ and $b<d<f$. Put
+\[
+ i=\min(a-c,c-e),\quad j=\min(d-b,f-d),\quad
+ M=(c-i,d+j),\quad N=(c+i,d-j).
+\]
+Both are grid chords distinct from $B$. At every point $v(M)+v(N)=2v(B)$.
+
+At the witness on $A$, the other two supports lie strictly to the left. If $i=c-e$, then $M\le C$ componentwise. Otherwise $N\ge A$, so $v(M)=2v(B)-v(N)<v(A)$. Either way $M$ belongs to the left sign class of the face. At the witness on $C$, if $j=d-b$ then $N\le A$. Otherwise $M\ge C$ and the midpoint identity puts $N$ strictly to the left. Now at the witness on $B$ both $M,N$ would be strictly to the left of their own mean, a contradiction.
+\end{proof}
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.62,font=\small]
+\draw[step=1,gray!22] (0,0) grid (9,6);
+\draw[->] (0,0)--(9.7,0) node[right]{first intercept};
+\draw[->] (0,0)--(0,6.6) node[above]{second intercept};
+\draw[teal,very thick] (2,5)--(6,1);
+\foreach \x/\y/\p/\pos in {8/1/A/right,4/3/B/above,2/5/M/left,6/1/N/above,2/6/C/right}{\fill (\x,\y) circle (2.7pt) node[\pos] {$\p$};}
+\end{tikzpicture}
+\caption{Grid chords as points of the intercept lattice. Here $i=2$ and $j=2$ for $A=(8,1), B=(4,3), C=(2,6)$; the symmetric pair is constructed within the intercept rectangle.}
+\end{figure}
+\paragraph{Horizontal sides.}
+A strict bottom witness partitions grid lines by first intercept. For two chords of the left class the chord $(\max(a,c),n)$ is in the same class and dominates both. Hence at most one can be a left support. At the full-height top exchange intercepts. At the midline the signs depend only on the sum. If $h$ is the larger of the sums of two left candidates, take $u=\min(n,h)$ and use $(u,h-u)$. At inward heights below the midline,
+\[
+ v_p(a,b)=(s-t)a+t(a+b).
+\]
+The new chord dominates both candidates in the two quantities on the right. This again permits at most one left support. Reflection gives the right-hand count. With a horizontal side there are therefore at most two oblique or vertical supports and at most two horizontal ones. Without one, Lemma~\ref{lem:triple} gives two on each side. This proves Theorem~\ref{th:one} and also gives four for the grid restricted to the lower strip.
+
+\paragraph{Adding the two fans.}
+Forgetting the fans preserves each strict grid or horizontal witness. Their combined contribution remains at most four. In the lower strip the fan values are $(s-t)a$ and $(s-t)a+2nt$. Within each pencil the order is fixed, allowing at most one support of either orientation. This proves the universal bound $4+2+2=8$.
+
+If the face has a bottom side, a left line $L(a)$ is dominated by the grid chord $(a,n)$ of its own sign. At a strict midline witness all $R$ lines have the abscissa of the right vertical side, so none belongs to the left class. In either case at most one extra fan line contributes on the left, and symmetrically one on the right. Thus a face with a horizontal side has at most six sides at every width.
+\section{Fan corners and elimination at large widths}
+Suppose a face has more than six sides. At least three of its supports come from the four fan slots (left or right of each pencil). After reflection in $x=n/2$ we have supports from both sides of the left pencil and at least one from the right pencil. If the two left indices were separated by an intermediate index, its line would have opposite signs at their witnesses. Thus the supports are $L(a),L(a+1)$ for $1\le a<n$.
+
+\paragraph{Endpoint signs.}
+Introduce coordinates in the lower half by
+\[
+ X=\frac{x}{1-y},\qquad U=\frac{y}{2(1-y)},\qquad
+ x=\frac{X}{1+2U},\quad y=\frac{2U}{1+2U}.
+\]
+This invertible projective map has positive denominator and takes segments to segments. The face spans $a<X<a+1$. A grid line with first intercept $i$ and intercept sum $m$ has $X=i+mU$. The case $m=0$ is the vertical line $X=0$, outside the fan strip. The right ray $R(b)$ has $X=b+2nU$.
+
+If $R(b)$ supports from below in the $U$ coordinate, its supporting interval reaches $X=a$: every competing grid lower bound has slope $1/m\ge1/(2n)$, and the other right rays are parallel. The constraint $U>0$ cannot truncate this interval before $a$ without giving a horizontal side or preventing a positive-length side at $a$. For an upper support the interval reaches $X=a+1$ by the reversed argument. Write $(A,D)=(a,1)$ or $(a+1,-1)$ respectively and $k=A-b$. The corner height is $k/(2n)$. A grid line through the corner with larger slope must either block the fan support or close the vertical side at the corner. The only grid line of equal slope is $(n,n)$, parallel and distinct since $b<n$. The bottom corner $k=0$ also has an incident grid line of larger slope; a negative height lies outside the strip. Thus $0<k\le A\le n$.
+
+For a strict witness on the opposite ray $X=A+D$, set $T'=1/U'>0$. Index grid chords by column $j=A-i$ and sum $m$, so that
+\[
+ G(j,m)=(A-j,m-A+j),\qquad 0\le A-j\le n,\quad A-j\le m\le A-j+n.
+\]
+The signs at the corner must persist at this witness. Comparing $A$ and $i+mk/(2n)$, and then $A+D$ and $i+mU'$, gives
+\begin{equation}\label{eq:sign}
+ km\le 2nj\ \Longrightarrow\ m<(j+D)T',\qquad
+ 2nj\le km\ \Longrightarrow\ (j+D)T'<m .
+\end{equation}
+Equality in the hypotheses would force incompatible conclusions. For even $k$, take $j=k/2,m=n$. Both intercepts belong to $[0,n]$, excluding this parity. The strict opposite-wall inequalities, including equality at the first endpoint, are the only geometric input to the large-width elimination.
+
+\paragraph{The first two odd separations.}
+For $k=1$, at the corner the sign of $A-i-m/(2n)$ depends only on $i<A$: equality would require $i=A-1,m=2n$ or $i=A,m=0$, both outside the allowed pairs. The grid sign region thus has the bottom witness $(A-1/2,0)$. Its two nonhorizontal grid supports together with the four fan slots give six.
+
+For $k=3,D=-1$, column one in \eqref{eq:sign} forces $A-1>2n/3$. Put $h=\fl{4n/3}$ and $v=A-X\in[0,1]$. The allowable masses in column two contain $h,h+1$ for $n\ge19$; equality $3h=4n$ is excluded by \eqref{eq:sign}. The right fan gives $U\le(3-v)/(2n)$. Any grid line in column $j\ge3$ lies above this bound since $m\le2n$ and equality for $j=3,m=2n$ would require $i=n$. Columns $j\le0$ lie below the strip. In column one only its smallest mass $A-1$ can be active, since the face lies above $(1-v)/(A-1)$. In column two the only candidates are the two bounds $(2-v)/h$ and $(2-v)/(h+1)$. The latter also dominates the next right-fan lower bound $(2-v)/(2n)$. Thus the three grid chords, $R(b)$ and the two verticals cover all supports.
+
+For $k=3,D=1$, columns zero and three give $T'<A$ and $4T'>A+n-3$. Set $T=2n/3$. If $A-1\le T$, apply \eqref{eq:sign} to $(1,\ce T)$ and $(2,\min(A+n-2,\fl{2T}))$. This gives $2T'<T+1$ (also when $T$ is integral) and $3T'>\min(A+n-2,2T-1)$. For $A\ge4$ the latter right side is at least $n+2$ when $n\ge24$, while $3T'<n+3/2$. For $A=3$ the outer bounds give $n<12$. If $A-1>T$, columns one and two give $2T'<A-1$ and $3T'<2T+1$ using masses $A-1,\ce{2T}$. Then $n-2<2T'<8n/9+2/3$, forcing $n<24$. The five widths $19,\ldots,23$ in the forward case enter the finite check below.
+
+\subsection{Rounding at the first and last columns}
+Assume $k\ge5$. Set
+\[
+ T=2n/k,\qquad L=A/(T+1),\qquad H=(A+n)/(T+1).
+\]
+For any integer $L<j<H$ the first intercept $A-j$ belongs to $[0,n]$ (use $AT\ge2n$). The allowed interval of masses contains both nearest integers around $jT$, since $A-j<jT<A-j+n$. Integral $jT$ is impossible. Thus
+\begin{equation}\label{eq:round}
+ \fl{jT}<(j+D)T'<\ce{jT}.
+\end{equation}
+In particular $j+D>0$. Since $H-L=nk/(2n+k)>1$, let $l,h$ be the first and last interior integers. For $D=1$ compare $(hT-1)/(h+1)$ with $(lT+1)/(l+1)$; for $D=-1$ compare $(lT-1)/(l-1)$ with $(hT+1)/(h-1)$. In either case $T(h-l)<h+l+2$. Using $l\le L+1$, $h\ge H-1$ in $(T-1)h-(T+1)l<2$ gives
+\begin{equation}\label{eq:coarse}
+ (T-1)n-2A<2(T+1)^2,\qquad
+ ((2n-k)n-2Ak)k<2(2n+k)^2 .
+\end{equation}
+
+For $n\ge362$ we claim $2\le T<7/2$ and $k\ge181$. Indeed $(T-3)n<2(T+1)^2$, or $kT(T-3)<4(T+1)^2$. For $T\ge24$ the reverse weak inequality holds already for $k=5$ (expand in $T-24$). Consequently $k>2n/24> 25$. For $T\ge4$ and $k\ge26$ expansion in $T-4$ gives the same contradiction. Now $(T-3)n<50$ gives $T<7/2$ and $k>n/2$.
+
+Choose a nearest integer $t\in\{2,3\}$ to $T$. Write $s=2n-tk$, $a_0=|s|$, $\delta=a_0/k\le1/2$.
+\begin{lemma}\label{lem:dev}
+Every surviving endpoint at width $n\ge362$ has $a_0\le6$.
+\end{lemma}
+\begin{proof}
+Suppose $a_0\ge7$. A block of $\fl{1/\delta}+1$ consecutive columns samples the fractional parts of $jT$ in steps of $\pm\delta$ modulo one. Ordered cyclically, the gaps are $\delta$ except for a residual gap of size at most $\delta$ (a repeated endpoint is harmless). Thus one column rounds upward with error at most $\delta$ and one rounds downward with that error, unless an exact integer already excludes the corner.
+
+Set $B=1+1/\delta$. Take a block immediately to the right of $L$ and one immediately to the left of $H$. They fit and are ordered because $2B\le2+2k/7<k/3\le H-L$. Choose $l$ in the first and $h$ in the second. For $D=1$ choose the upward error at $l$ and the downward error at $h$. Then
+\[
+ (hT-\delta)/(h+1)<T'<(lT+\delta)/(l+1).
+\]
+For $D=-1$ use the downward error at $l$ and upward at $h$ and interchange the roles of the two bounds. We have $l>1$ as $L\ge k/(T+1)>1$. In either orientation $T(h-l)<\delta(h+l+2)$. Use $l\le L+B$, $h\ge H-B$, $A\le n$ and collect terms:
+\[
+ (T-3\delta)n<(T+1)(2TB+2\delta).
+\]
+Since $n\delta=Ta_0/2$, $T\ge2$ and $(T+1)/(T-3\delta)\le3/(2-3\delta)$, multiplication gives
+\[
+ a_0(2-3\delta)<12(1+\delta+\delta^2/2)\le12+15\delta .
+\]
+Thus $a_0(4k-6a_0-30)<24k$. First use $2a_0\le k$ in $2a_0(2k-3a_0)<24k+30a_0$ to get $a_0<39$. For $a_0\ge10$ the left side of the former inequality is at least $10(4k-258)$, contradicting $k\ge181$. For $7\le a_0\le9$ it is at least $7(4k-84)$, again impossible.
+\end{proof}
+
+\paragraph{Excluding the branch near three.}
+If $t=3$, parity restricts $s$ to $\pm1,\pm3,\pm5$. Also $2(n-A)<2(T+1)^2+(3-T)n<50+12$, using $|s|\le6$ and $n/k<2$. In particular $n-31\le A\le n$. Put $l=\fl{(n+8)/4}$, $r=\fl{(2n-40)/4}$. The following table supplies masses $m_l=3l+h$, $m_r=3r+g$.
+
+\begin{center}
+\begin{tabular}{c|rrrrrr}
+$s$&$-5$&$-3$&$-1$&1&3&5\\\midrule
+$(h,g)$ for $D=-1$&$(-2,-3)$&$(-2,-2)$&$(-1,0)$&$(0,1)$&$(1,3)$&$(1,4)$\\
+$(h,g)$ for $D=1$&$(-1,-4)$&$(-1,-3)$&$(0,-1)$&$(1,0)$&$(2,2)$&$(2,3)$
+\end{tabular}
+\end{center}
+Here are the precise tests on the entries, which also give a short way to verify the table. Both $G(l,m_l),G(r,m_r)$ belong to the grid with positive masses, and
+\[
+ D(sl-kh)\le0,\quad D(sr-kg)\ge0,\quad
+ (3-Dg)m_l\le(3-Dh)m_r .
+\]
+To check by substitution, split $n$ modulo four, replace the floors by their integer quotients, and use $3k=2n-s$. Each test is affine in the quotient and $A$; for the latter it suffices to use $n-31,n$. For each residue check its least width above $361$ and the coefficient of the quotient, restricting to $2n\equiv s\bmod 3$ if needed. The signs determine opposite bounds at $X=A+D$. In the coordinate $z=D(3U-1)$ the two line heights there are $(3-Dh)/m_l$ and $(3-Dg)/m_r$. The upper one must strictly exceed the lower one; the displayed product test reverses this order. This rules out $t=3$. The branch $t=2$ now gives
+\begin{equation}\label{eq:near}
+ 0\le n-A\le n-k=(2n-2k)/2\le3.
+\end{equation}
+\section{The five residue families near slope two}
+Write $d=n-k$, $o=n-A$, $n=6w+r$. We assume $n\ge19$ and $0\le o\le d\le3$, regardless of how this last inequality was obtained. There are three residues $r$ of parity opposite to $d$ and two orientations, except that $D=1$ requires $o>0$. This gives $3\sum_{d=0}^3(2d+1)=48$ cases.
+
+\subsection{Affine certificates}
+Use a triple $(p,q,h)$ to encode $j=pw+q$, $m=2j+h$. Its endpoints are $A-j,3j+h-A$. For two triples, with column and offset $(l,h)$ and $(u,g)$, test grid membership and the five inequalities
+\begin{align}
+ l+D,\ u+D&>0,& kh&\le2dl,&2du&\le kg,\notag\\
+ (g-2D)(l+D)&\le(h-2D)(u+D). &&&&\label{eq:aff}
+\end{align}
+Indeed the strict lower bound $(2l+h)/(l+D)$ and strict upper bound $(2u+g)/(u+D)$ on $T'$ conflict after subtraction of $2$. All tests are affine in $w$, so it suffices to check the first value $w_0=\ce{(19-r)/6}$ and nonnegative increment of every slack. Table~\ref{tab:aff} records the two triples. As an example, $d=1,o=0,D=-1,r=0$ gives $l=2w,u=4w-1,h=0,g=2$. The cross-product comparison reduces to $4(2w-1)\le2(4w-2)$, with equality, already fatal because both bounds are strict. These integer substitutions dispose of 43 entire rays of widths.
+
+\begin{longtable}{cccc}
+\caption{Endpoint contradictions. Listed residues in the same row use identical witnesses.}\label{tab:aff}\\
+\toprule $(d,o,D)$ & $r$ & lower triple & upper triple\\\midrule\endfirsthead
+\toprule $(d,o,D)$ & $r$ & lower triple & upper triple\\\midrule\endhead
+$0,0,-1$ & $1,3,5$ & $(3,0,0)$ & $(3,0,0)$ \\
+$1,0,-1$ & $0$ & $(2,0,0)$ & $(4,-1,2)$ \\
+$1,1,-1$ & $0$ & $(2,0,0)$ & $(4,-1,2)$ \\
+$1,1,-1$ & $4$ & $(2,1,0)$ & $(3,1,1)$ \\
+$1,1,1$ & $0$ & $(3,0,1)$ & $(2,0,1)$ \\
+$1,1,1$ & $2$ & $(4,0,1)$ & $(2,0,1)$ \\
+$1,1,1$ & $4$ & $(4,0,1)$ & $(3,0,1)$ \\
+$2,0,-1$ & $1$ & $(2,0,1)$ & $(3,-1,2)$ \\
+$2,0,-1$ & $3$ & $(2,1,1)$ & $(3,0,2)$ \\
+$2,0,-1$ & $5$ & $(2,2,1)$ & $(4,1,3)$ \\
+$2,1,-1$ & $1$ & $(2,0,1)$ & $(3,-1,2)$ \\
+$2,1,-1$ & $3,5$ & $(2,1,1)$ & $(3,0,2)$ \\
+$2,1,1$ & $1$ & $(3,0,2)$ & $(2,0,2)$ \\
+$2,1,1$ & $3$ & $(4,0,2)$ & $(2,0,2)$ \\
+$2,1,1$ & $5$ & $(4,0,2)$ & $(3,0,2)$ \\
+$2,2,-1$ & $1$ & $(2,0,1)$ & $(3,-1,2)$ \\
+$2,2,-1$ & $3$ & $(2,0,1)$ & $(3,0,2)$ \\
+$2,2,-1$ & $5$ & $(2,1,1)$ & $(3,0,2)$ \\
+$2,2,1$ & $1$ & $(3,0,2)$ & $(2,0,2)$ \\
+$2,2,1$ & $3$ & $(4,0,2)$ & $(2,0,2)$ \\
+$2,2,1$ & $5$ & $(4,0,2)$ & $(3,0,2)$ \\
+$3,0,-1$ & $0,2$ & $(2,0,2)$ & $(3,0,4)$ \\
+$3,0,-1$ & $4$ & $(2,1,2)$ & $(3,0,3)$ \\
+$3,1,-1$ & $0$ & $(2,0,2)$ & $(3,0,4)$ \\
+$3,1,-1$ & $2$ & $(2,0,1)$ & $(4,-1,4)$ \\
+$3,1,-1$ & $4$ & $(2,1,2)$ & $(3,0,3)$ \\
+$3,1,1$ & $0$ & $(2,0,2)$ & $(2,-1,2)$ \\
+$3,1,1$ & $4$ & $(4,1,4)$ & $(2,0,3)$ \\
+$3,2,-1$ & $0$ & $(2,0,2)$ & $(3,0,4)$ \\
+$3,2,-1$ & $2$ & $(2,0,1)$ & $(4,-1,4)$ \\
+$3,2,-1$ & $4$ & $(2,1,2)$ & $(3,0,3)$ \\
+$3,2,1$ & $0$ & $(2,0,2)$ & $(2,-1,2)$ \\
+$3,2,1$ & $4$ & $(3,0,2)$ & $(2,0,2)$ \\
+$3,3,-1$ & $0$ & $(2,0,2)$ & $(3,0,4)$ \\
+$3,3,-1$ & $2$ & $(2,0,1)$ & $(4,-1,4)$ \\
+$3,3,-1$ & $4$ & $(2,0,1)$ & $(4,0,4)$ \\
+$3,3,1$ & $0,2$ & $(2,0,2)$ & $(2,-1,2)$ \\
+$3,3,1$ & $4$ & $(3,0,2)$ & $(2,0,2)$ \\
+\bottomrule\end{longtable}
+
+\subsection{Two lines on each envelope}
+The remaining five cases and their four bounding lines are given below. Entries are original intercept pairs, so $(i,2n-i)$ names $R(i)$ whenever $i<n$. In the table $z=3w$, $P=12w$.
+\begin{center}\small
+\begin{tabular}{clll}
+\toprule &$(d,o,D,r)$ & first pair & second pair\\\midrule
+1 & $(1,0,-1,2)$ & $(2,P+2),(z+2,z-1)$ & $(1,P+3),(z+1,z+2)$\\
+2 & $(1,1,-1,2)$ & $(1,P+3),(z+1,z)$ & $(0,P+4),(z,z+3)$\\
+3 & $(1,0,-1,4)$ & $(2w+2,6w+4),(z+3,z)$ & $(1,P+7),(z+2,z+3)$\\
+4 & $(3,1,1,2)$ & $(2,P+2),(z+2,z-1)$ & $(1,P+3),(z+1,z+2)$\\
+5 & $(3,2,1,2)$ & $(1,P+3),(z+1,z)$ & $(0,P+4),(z,z+3)$\\\bottomrule
+\end{tabular}
+\end{center}
+Here is an envelope test which permits verification of the table using linear integer arithmetic. Let $a=\min(A,A+D)$. For the first pair take $(O,E)=(a,1)$, for the second $(a+1,-1)$. Write
+\[
+ x'=2E(X-O),\quad y'=E(2U-1),\quad
+ B=E(2(O-i)-m).
+\]
+Thus $0\le x'\le2$ and $my'=x'+B$ on the line of first intercept $i$ and mass $m$. The two orientations let us treat each side as a lower envelope constraint $my'>x'+B$ in its own coordinates. Write $(M,I),(K,J)$ for the mass and intercept of the two listed lines in order, with $K<M$.
+
+\begin{lemma}\label{lem:pair}
+A further line of positive mass cannot have a strict witness above both listed lines if any of the following holds:
+\begin{align*}
+ &m\ge M,\quad MB\le mI;\\
+ &m\le K,\quad K(B+2)\le m(J+2);\\
+ &K\le m\le M,\quad (M-K)B\le(I-J)m+MJ-KI.
+\end{align*}
+\end{lemma}
+\begin{proof}
+At a putative witness $my'=x'+B$, $My'>x'+I$ and $Ky'>x'+J$. In the first case $M(x'+B)\le m(x'+I)$ by $x'\ge0$. In the second $K(x'+B)\le m(x'+J)$ by $x'\le2$. Each contradicts the strict inequality. In the third case multiply the $M$ inequality by $m-K$ and the $K$ inequality by $M-m$, and add. These weights sum to $M-K>0$ and the resulting coefficient of $y'$ is $(M-K)m$. Substitution gives $(M-K)B>(m-K)I+(M-m)J$, the required contradiction.
+\end{proof}
+
+For completeness we specify the arithmetic verification that the three tests cover every candidate. A grid line on the requisite side satisfies
+\[
+ nB\le cm+zn,\qquad c=-Ed,\quad z=2E(O-A).
+\]
+This follows by substituting $B$ and comparing $km$ with $2n(A-i)$ at the corner. For a right ray use $m=2n$: the line belongs to the $E=-1$ class precisely when $i<b$ or $i=b,D=-1$. All other right rays belong to the $E=1$ class. This gives the same weak angular inequality. The zero-mass grid line is outside the fan strip. All remaining masses satisfy $1\le m\le2n$.
+
+The following finite test gives reproducible details of the case arithmetic. For each row and orientation substitute the two listed pairs into $m=i+v$, $B=E(2(O-i)-m)$. They satisfy the endpoint ranges and the side test just given. Since $c\le3$, $z\le2$, the angular inequality gives $B\le8$. Test the larger intercept $-8$ for every $B\le-8$; each alternative of Lemma~\ref{lem:pair} persists when its intercept decreases. For each other integer value $B=-7,\ldots,8$ impose
+\[
+ i=O-(m+EB)/2,\qquad
+ \begin{cases}
+ 0\le i,m-i\le n &\text{(grid)},\\
+ 0\le i<n,\ m=2n,\ \text{right-ray side test} &\text{(fan)} .
+ \end{cases}
+\]
+An explicit elimination procedure is to split the mass at $K,M$. On $m\ge M$ test $MB\le mI$; on $m\le K$ test $K(B+2)\le m(J+2)$; between them test the last inequality of the lemma (or either end test at equality). Equivalently, as in the formal calculation, negate the disjunction of the three tests and intersect with the endpoint constraints and $nB\le cm+zn$. For each fixed $B$ these are integer linear inequalities in $w,m,i$: $I,J,c,z$ are constants in each orientation. For the clipped case $B\le-8$ one needs only the mass range for the tests at $-8$. The ten substitutions and these integer feasibility checks are implemented by \id{twoPairCase1} through \id{twoPairCase5}, using the common tactic \id{check_pair_intercepts}. Each negated system is infeasible. This is a finite arithmetic proof for variable $w$.
+
+At a strict witness on a line other than the four displayed ones the two lines for its orientation would both have strict slack, contrary to Lemma~\ref{lem:pair}. The only left fan lines in the closed strip are its two bounding verticals. The resulting cover by six lines proves the six-side bound in all five families.
+
+\section{Finite widths and sharpness}
+For $19\le n\le361$ it remains to exclude odd $3\le k\le n-4$ after the small-separation exceptions. At a fixed $k,D$, the terminal index is $n$ for $D=-1$ and $n-1$ otherwise. The initial index is $k$ for $k=3$, and for $k\ge5$ it is
+\[
+ \max\left(k,\fl{\frac{(2n-k)nk-2(2n+k)^2}{2k^2}}+1\right)
+\]
+by \eqref{eq:coarse}. The forward $k=3$ row is required only below $24$; the backward row has already been covered geometrically.
+
+\paragraph{Certificate format and soundness.}
+A record $(H,l,m,r,v)$ starting at index $S$ covers $S\le A\le H$. To admit the line in column $l$ throughout this interval check
+\[
+ 0\le S-l,\quad H-l\le n,\quad H-l\le m\le S-l+n .
+\]
+Check $km\le2nl$. If $l+D\le0$ and $m\ge0$, the strict lower inequality of \eqref{eq:sign} already contradicts $T'>0$. Otherwise require that the line of column $r$ and mass $v$ is also available, and check
+\[
+ 2nr\le kv,\quad l+D>0,\quad r+D>0,\quad
+ v(l+D)\le m(r+D).
+\]
+The two strict bounds on $T'$ are incompatible. These tests prove soundness of one record, independently of its construction. Start the next record at $H+1$; induction gives coverage up to the terminal index. Scan rows in increasing $k=3,5,\ldots$, first $D=-1$ then $D=1$. Accept the end of the list only when the next $k$ exceeds $n-4$. This last test prevents a truncated list from certifying a width.
+
+Each record uses five base-$1024$ digits in the order displayed, least significant first. A row packs at most eight records as digits in base $2^{50}$. The scan checks 23,274 two-chord obstructions and 65 zero-column obstructions. The terms for the 343 widths are reduced by \id{decide +kernel}. Induction on the interval scan and row scan proves \id{Finite.noEndpoint}. Together with \eqref{eq:near}, the residue proof and the small-separation lemmas, this exhausts the fan corners at every $n\ge19$. Reflecting side labels back to the original face preserves the length of the cover. This proves the upper bounds of Theorem~\ref{th:two}.
+
+\paragraph{Witness polygons.}
+The vertices below start at the lowest point and follow the boundary. Each line label in Figure~\ref{fig:witness} joins the corresponding consecutive pair, including the closing edge. In the two formulas, an ordered pair is a physical point, not a pair of intercepts.
+\begin{align*}
+ n=9:\quad&
+ (9/2,5/14),(49/11,4/11),(22/5,2/5),(31/7,3/7),\\
+ & (9/2,7/16),(32/7,3/7),(23/5,2/5),(50/11,4/11);\\
+ n=18:\quad&
+ (252/29,11/29),(26/3,8/21),(43/5,2/5),(26/3,5/12),\\
+ & (374/43,18/43),(44/5,2/5),(61/7,8/21).
+\end{align*}
+One exact check is to evaluate the residual $2x-(2-y)i-yv$ of each intercept pair $(i,v)$ at all vertices. Each line has one weak sign throughout the polygon; the consecutive equalities are exactly the supporting labels shown. Their intersections give the listed vertices. The interior test points have homogeneous representatives $(8,2,45)$ and $(8,2,87)$. Lean checks distinct strict side witnesses against every chord and proves the lower bounds eight and seven. The complete vertex cycles also determine the exact side counts independently. Reflection in the vertical midline gives a second lower-half heptagon at width eighteen.
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}[font=\scriptsize]
+\coordinate (p0) at ({15*(9/2-9/2)},{40*(5/14-2/5)});
+\coordinate (p1) at ({15*(49/11-9/2)},{40*(4/11-2/5)});
+\coordinate (p2) at ({15*(22/5-9/2)},{40*(2/5-2/5)});
+\coordinate (p3) at ({15*(31/7-9/2)},{40*(3/7-2/5)});
+\coordinate (p4) at ({15*(9/2-9/2)},{40*(7/16-2/5)});
+\coordinate (p5) at ({15*(32/7-9/2)},{40*(3/7-2/5)});
+\coordinate (p6) at ({15*(23/5-9/2)},{40*(2/5-2/5)});
+\coordinate (p7) at ({15*(50/11-9/2)},{40*(4/11-2/5)});
+\filldraw[fill=teal!12,draw=teal!75!black,thick] (p0)--(p1)--(p2)--(p3)--(p4)--(p5)--(p6)--(p7)--cycle;
+\path (p0)--(p1) node[midway,below left] {$L(7)$};
+\path (p1)--(p2) node[midway,left] {$C(5,2)$};
+\path (p2)--(p3) node[midway,left] {$C(4,6)$};
+\path (p3)--(p4) node[midway,above left] {$R(1)$};
+\path (p4)--(p5) node[midway,above right] {$L(8)$};
+\path (p5)--(p6) node[midway,right] {$C(5,3)$};
+\path (p6)--(p7) node[midway,right] {$C(4,7)$};
+\path (p7)--(p0) node[midway,below right] {$R(2)$};
+\fill (0,0) circle (1.3pt);\node at (0,-2.25) {(a) $n=9$};\end{tikzpicture}\hspace{4mm}
+\begin{tikzpicture}[font=\scriptsize]
+\coordinate (p0) at ({15*(252/29-87/10)},{82*(11/29-2/5)});
+\coordinate (p1) at ({15*(26/3-87/10)},{82*(8/21-2/5)});
+\coordinate (p2) at ({15*(43/5-87/10)},{82*(2/5-2/5)});
+\coordinate (p3) at ({15*(26/3-87/10)},{82*(5/12-2/5)});
+\coordinate (p4) at ({15*(374/43-87/10)},{82*(18/43-2/5)});
+\coordinate (p5) at ({15*(44/5-87/10)},{82*(2/5-2/5)});
+\coordinate (p6) at ({15*(61/7-87/10)},{82*(8/21-2/5)});
+\filldraw[fill=teal!12,draw=teal!75!black,thick] (p0)--(p1)--(p2)--(p3)--(p4)--(p5)--(p6)--cycle;
+\path (p0)--(p1) node[midway,below left] {$L(14)$};
+\path (p1)--(p2) node[midway,left] {$C(10,3)$};
+\path (p2)--(p3) node[midway,above left] {$C(7,15)$};
+\path (p3)--(p4) node[midway,above] {$R(2)$};
+\path (p4)--(p5) node[midway,above right] {$C(11,0)$};
+\path (p5)--(p6) node[midway,right] {$C(7,16)$};
+\path (p6)--(p0) node[midway,below right] {$R(3)$};
+\fill (0,0) circle (1.3pt);\node at (0,-2.25) {(b) $n=18$};\end{tikzpicture}
+\caption{Exact-coordinate enlargements with independent horizontal and vertical scales. Each dot marks the specified interior witness.}\label{fig:witness}
+\end{figure}
+
+\paragraph{Independent enumeration.}
+At each intersection height reverse each group of lines at a common abscissa. The gaps within the group terminate old faces and start new ones. The two outer gaps continue with an additional vertex. Between events the order stays fixed. Starting at the bottom and closing the surviving gaps at the midline visits each lower face once, even at multiple intersections. The full-rectangle counts are twice the entries in Table~\ref{tab:count} by reflection.
+\begin{table}[ht]\centering
+\caption{Numbers of lower-strip faces, by number of sides.}\label{tab:count}
+\begin{tabular}{rrrrrrr}
+\toprule $n$&3&4&5&6&7&8\\\midrule
+1&7&1&0&0&0&0\\
+2&24&4&0&0&0&0\\
+3&51&18&2&0&0&0\\
+4&96&46&6&0&0&0\\
+5&163&97&12&0&0&0\\
+6&262&168&14&2&0&0\\
+7&401&277&40&0&0&0\\
+8&596&406&64&2&0&0\\
+9&817&657&56&0&2&1\\
+10&1148&878&100&10&0&0\\
+18&7756&6662&650&30&2&0\\
+19&9391&8081&800&35&0&0\\
+25&24413&21728&1858&102&0&0\\
+35&82407&75072&5274&248&0&0\\
+107&5667419&5450870&163946&4076&0&0\\\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Lean formalization and verification}
+The two source modules use Lean 4.36.0 and its standard library \texttt{Std}. The following table gives declaration names as written in the source, including private lemmas. Unless otherwise marked, the module is \id{StainedGlassFaces.Main} and the namespace is \id{StainedGlassFaces}. The finite module is \id{StainedGlassFaces.FiniteCertificates}, with namespace \id{StainedGlassFaces.Finite}.
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.31\linewidth}>{\raggedright\arraybackslash}p{.65\linewidth}@{}}
+\toprule Mathematical step & Lean identifiers\\\midrule\endfirsthead
+\toprule Mathematical step & Lean identifiers\\\midrule\endhead
+Physical endpoints, classification & \id{BoundaryVertex}, \id{inwardHeight}, \id{BoundaryChord}, \id{boundaryChord_iff} \\[3pt]
+Integer model and grid families & \id{Line}, \id{Point}, \id{Point.val}, \id{Grid}, \id{LeftFan}, \id{RightFan}, \id{Lines}, \id{Full}, \id{Lower} \\[3pt]
+Cell, orientation and side counts & \id{Cell}, \id{Regular}, \id{LeftWall}, \id{Wall}, \id{Bounded}, \id{reflect}, \id{mirror} \\[3pt]
+Side segments and strict witnesses & \id{WeakAt}, \id{SegmentWall}, \id{HorizontalSegment}, \id{SegmentSide}, \id{segmentWall_iff}, \id{horizontalSegment_iff}, \id{boundarySide_iff} \\[3pt]
+Midpoint and strip bounds & \id{gridTriple}, \id{gridLeftTwo}, \id{capLeft}, \id{chordSides}, \id{oneRowFour}, \id{oneRowSegmentBound} \\[3pt]
+Two rows and horizontal edges & \id{pencilOne}, \id{twoRowEight}, \id{twoRowSegmentBound}, \id{boundarySegmentBound}, \id{horizontalFaceSix}, \id{horizontalBoundarySix} \\[3pt]
+Consecutive pencil supports & \id{fanConsecutive}, \id{FanCorner}, \id{exceedsSix_has_fanCorner}, \id{FanCorner.parameters} \\[3pt]
+Corner signs and small separations & \id{fanCornerEndpointSigns}, \id{EndpointSigns}, \id{endpointSignsOdd}, \id{FanCorner.gridSide}, \id{FanCorner.unitSix}, \id{FanCorner.threeBackSix}, \id{threeForwardNoEndpoint} \\[3pt]
+Column arithmetic & \id{chartGridResidual}, \id{chartPinch}, \id{endpointCoarseBound}, \id{columnBlockRounding}, \id{columnDeviationSix}, \id{columnEndpointDeviation}, \id{spanningColumnDeviation}, \id{gridEndpointDeviation} \\[3pt]
+Elimination near three & \id{threeColumnGridCut}, \id{threeColumnNoEndpoint}, \id{largeEndpointTwo} \\[3pt]
+Residues and envelope tests & \id{twoGridPinch}, \id{twoColumnResidues}, \id{UnderPair}, \id{pairObstruction}, \id{chartAngular}, \id{PairValid}, \id{cornerPairCover}, \id{twoPairCase1}, \id{twoPairCase2}, \id{twoPairCase3}, \id{twoPairCase4}, \id{twoPairCase5}, \id{FanCorner.twoColumnSix} \\[3pt]
+Finite certificates (Finite module) & \id{available}, \id{digit}, \id{pinch}, \id{pinchSound}, \id{sweep}, \id{sweepSound}, \id{rowOK}, \id{scan}, \id{scanSound}, \id{Checked}, \id{checkedRange}, \id{noEndpoint} \\[3pt]
+Return to the physical subdivision & \id{fanCornerSix}, \id{twoRowSixFromNineteen}, \id{conjecture6_2} \\[3pt]
+Lower-bound certificates & \id{walls9}, \id{walls18}, \id{eightAtNine}, \id{sevenAtEighteen}, \id{physicalSharpExamples} \\[3pt]
+\bottomrule\end{longtable}}
+The standalone library compiled in approximately 93 seconds from an empty Windows build cache. Separate source checks took approximately 71 seconds for the finite module and 26 seconds for the main module under concurrent load. The axiom reports are subsets of \id{propext}, \id{Classical.choice} and \id{Quot.sound}. The source contains zero custom axioms, proof placeholders, unsafe declarations or uses of \id{native_decide}. The README gives commands for source checks and compiled-module replay with \id{leanchecker}.
+
+{\raggedright The sweep in \id{enumerate_faces.py} enumerates faces in physical coordinates. A second implementation, \id{fan_corners.py}, counts the pieces of both envelopes in a unit strip. \id{parametric_corners.py} follows affine parameters along arithmetic progressions until the next change of sign, and compares chosen widths with direct corner enumeration. Its sweep covers 4,881 intervals including 4,686 infinite tails. \id{two_column_certificates.py} searches for the triples in Table~\ref{tab:aff}. \id{finite_pinches.py} regenerates the entire finite block. Lean checks the recorded integers and proves both their validity and coverage. The formal proof has no Python dependencies.\par}
+
+\section{Acknowledgments}
+The author acknowledges the Lean 4 developers and the use of AI-assisted mathematical derivation and formalization. All geometric reductions in the integer model, the infinite residue families, the sharpness witnesses and the finite width certificates for $19\le n\le361$ are formally verified in Lean 4.36.0 with \texttt{Std} only and zero custom axioms. All formal theorems and finite certificates are independently checked by the Lean 4 kernel. Sources and reproduction commands are available at \url{https://github.com/idyllic47/stained-glass-faces-lean4}.
+
+\begin{thebibliography}{9}
+\bibitem{BSS} L. Blomberg, S. R. Shannon and N. J. A. Sloane,
+Graphical enumeration and stained glass windows, 1: Rectangular grids,
+\emph{Integers} \textbf{21A} (2021), A5.
+\url{https://math.colgate.edu/~integers/graham5/graham5.pdf}.
+\bibitem{ABZ} M. A. Alekseyev, M. G. Basova and N. Yu. Zolotykh,
+On the minimal teaching sets of two-dimensional threshold functions,
+\emph{SIAM J. Discrete Math.} \textbf{29} (2015), 157--165.
+\url{https://doi.org/10.1137/140978090}.
+\bibitem{Sloane} N. J. A. Sloane, \textquotedblleft A Handbook of Integer Sequences\textquotedblright\ fifty years later,
+\emph{Math. Intelligencer} \textbf{45} (2023), 193--205.
+\url{https://doi.org/10.1007/s00283-023-10266-6}.
+\end{thebibliography}
+\end{document}

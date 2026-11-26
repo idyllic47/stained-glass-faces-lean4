@@ -1,0 +1,5 @@
+name = "StainedGlassFaces"
+defaultTargets = ["StainedGlassFaces"]
+
+[[lean_lib]]
+name = "StainedGlassFaces"
